@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All sample data lives in `src/lib/demo-data.ts`, generated from a fixed seed and a fixed reference time. Why: server and browser must render identical values, and demo data must stay in one place to swap for real sources later.
+- Every panel, chart or table that shows sample data carries the `DemoTag` (default on `Panel` and `PageHeader`). Why: simulated events must never read as real security events.
+- Severity colors come only from the `--sev-*` tokens via `SeverityBadge` / `SEVERITY_STYLES`. Why: one consistent severity scale on every screen.
+- Table search, severity and status filters live in the URL via `tableSearchSchema` + `mergeSearch` + `filterRows` (`src/lib/table-filters.ts`), rendered with `FilterBar` and `DataTable`. Why: shareable filtered views and one filtering rule for all tables.
+- `useSimulatedLoad` stands in for data requests; replace it with real queries per page when a backend is added. Why: keeps loading states exercised without a backend.
+- No backend, auth or paid APIs in this stage, and the app is dark-only (`.dark` on `<html>`). Why: explicit constraints of the frontend foundation.

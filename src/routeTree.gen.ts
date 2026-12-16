@@ -10,33 +10,128 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AnomalyAnalysisRouteImport } from './routes/anomaly-analysis'
+import { Route as IncidentsRouteImport } from './routes/incidents'
+import { Route as IpIntelligenceRouteImport } from './routes/ip-intelligence'
+import { Route as LiveMonitoringRouteImport } from './routes/live-monitoring'
+import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ThreatDetectionRouteImport } from './routes/threat-detection'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AnomalyAnalysisRoute = AnomalyAnalysisRouteImport.update({
+  id: '/anomaly-analysis',
+  path: '/anomaly-analysis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IncidentsRoute = IncidentsRouteImport.update({
+  id: '/incidents',
+  path: '/incidents',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IpIntelligenceRoute = IpIntelligenceRouteImport.update({
+  id: '/ip-intelligence',
+  path: '/ip-intelligence',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveMonitoringRoute = LiveMonitoringRouteImport.update({
+  id: '/live-monitoring',
+  path: '/live-monitoring',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ThreatDetectionRoute = ThreatDetectionRouteImport.update({
+  id: '/threat-detection',
+  path: '/threat-detection',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/anomaly-analysis': typeof AnomalyAnalysisRoute
+  '/incidents': typeof IncidentsRoute
+  '/ip-intelligence': typeof IpIntelligenceRoute
+  '/live-monitoring': typeof LiveMonitoringRoute
+  '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
+  '/threat-detection': typeof ThreatDetectionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/anomaly-analysis': typeof AnomalyAnalysisRoute
+  '/incidents': typeof IncidentsRoute
+  '/ip-intelligence': typeof IpIntelligenceRoute
+  '/live-monitoring': typeof LiveMonitoringRoute
+  '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
+  '/threat-detection': typeof ThreatDetectionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/anomaly-analysis': typeof AnomalyAnalysisRoute
+  '/incidents': typeof IncidentsRoute
+  '/ip-intelligence': typeof IpIntelligenceRoute
+  '/live-monitoring': typeof LiveMonitoringRoute
+  '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
+  '/threat-detection': typeof ThreatDetectionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/anomaly-analysis'
+    | '/incidents'
+    | '/ip-intelligence'
+    | '/live-monitoring'
+    | '/reports'
+    | '/settings'
+    | '/threat-detection'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/anomaly-analysis'
+    | '/incidents'
+    | '/ip-intelligence'
+    | '/live-monitoring'
+    | '/reports'
+    | '/settings'
+    | '/threat-detection'
+  id:
+    | '__root__'
+    | '/'
+    | '/anomaly-analysis'
+    | '/incidents'
+    | '/ip-intelligence'
+    | '/live-monitoring'
+    | '/reports'
+    | '/settings'
+    | '/threat-detection'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AnomalyAnalysisRoute: typeof AnomalyAnalysisRoute
+  IncidentsRoute: typeof IncidentsRoute
+  IpIntelligenceRoute: typeof IpIntelligenceRoute
+  LiveMonitoringRoute: typeof LiveMonitoringRoute
+  ReportsRoute: typeof ReportsRoute
+  SettingsRoute: typeof SettingsRoute
+  ThreatDetectionRoute: typeof ThreatDetectionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +143,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/anomaly-analysis': {
+      id: '/anomaly-analysis'
+      path: '/anomaly-analysis'
+      fullPath: '/anomaly-analysis'
+      preLoaderRoute: typeof AnomalyAnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/incidents': {
+      id: '/incidents'
+      path: '/incidents'
+      fullPath: '/incidents'
+      preLoaderRoute: typeof IncidentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ip-intelligence': {
+      id: '/ip-intelligence'
+      path: '/ip-intelligence'
+      fullPath: '/ip-intelligence'
+      preLoaderRoute: typeof IpIntelligenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live-monitoring': {
+      id: '/live-monitoring'
+      path: '/live-monitoring'
+      fullPath: '/live-monitoring'
+      preLoaderRoute: typeof LiveMonitoringRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/threat-detection': {
+      id: '/threat-detection'
+      path: '/threat-detection'
+      fullPath: '/threat-detection'
+      preLoaderRoute: typeof ThreatDetectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AnomalyAnalysisRoute: AnomalyAnalysisRoute,
+  IncidentsRoute: IncidentsRoute,
+  IpIntelligenceRoute: IpIntelligenceRoute,
+  LiveMonitoringRoute: LiveMonitoringRoute,
+  ReportsRoute: ReportsRoute,
+  SettingsRoute: SettingsRoute,
+  ThreatDetectionRoute: ThreatDetectionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
