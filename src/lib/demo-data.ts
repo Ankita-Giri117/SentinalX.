@@ -69,51 +69,261 @@ export const EVENT_STATUSES = [
 ] as const;
 export type EventStatus = (typeof EVENT_STATUSES)[number];
 
+export const EVENT_TYPES = [
+  "Successful Login",
+  "Failed Login",
+  "Multiple Failed Logins",
+  "Unusual Access",
+  "Suspicious Authentication",
+  "Privilege Change",
+  "Unknown Device Login",
+] as const;
+export type EventType = (typeof EVENT_TYPES)[number];
+
 export type SecurityEvent = {
   id: string;
   timestamp: number;
   sourceIp: string;
-  type: string;
+  /** Event category. */
+  type: EventType;
   severity: Severity;
   status: EventStatus;
+  account: string;
+  target: string;
+  /** Why the (fictional) detection fired. */
+  explanation: string;
+  /** Suggested defensive response. */
+  recommendation: string;
+  /** True for events added by the on-page simulation, false for the fixed sample set. */
+  simulated: boolean;
 };
 
-const EVENT_TEMPLATES: readonly { type: string; severity: Severity }[] = [
-  { type: "Brute Force Login Attempt", severity: "high" },
-  { type: "Malware Signature Match", severity: "critical" },
-  { type: "Port Scan Detected", severity: "medium" },
-  { type: "Suspicious PowerShell Execution", severity: "high" },
-  { type: "Privilege Escalation Attempt", severity: "critical" },
-  { type: "Data Exfiltration Pattern", severity: "critical" },
-  { type: "Failed MFA Challenge", severity: "low" },
-  { type: "Unusual Login Location", severity: "medium" },
-  { type: "SQL Injection Attempt", severity: "high" },
-  { type: "Phishing Link Clicked", severity: "medium" },
-  { type: "DNS Tunneling Indicator", severity: "high" },
-  { type: "Firewall Policy Change", severity: "info" },
-  { type: "New Admin Account Created", severity: "medium" },
-  { type: "TLS Certificate Mismatch", severity: "low" },
-  { type: "Endpoint Agent Heartbeat Lost", severity: "info" },
-  { type: "Outbound Connection to Flagged Host", severity: "high" },
-  { type: "Account Lockout", severity: "low" },
-  { type: "Audit Log Cleared", severity: "critical" },
-  { type: "Scheduled Vulnerability Scan Completed", severity: "info" },
-  { type: "VPN Session Established", severity: "info" },
+type EventTemplate = Pick<SecurityEvent, "type" | "severity" | "explanation" | "recommendation">;
+
+const EVENT_TEMPLATES: readonly EventTemplate[] = [
+  {
+    type: "Successful Login",
+    severity: "info",
+    explanation:
+      "Sign-in succeeded with a valid password and a completed second factor, from a device and network already associated with this account.",
+    recommendation: "No action needed. The event is kept for the audit trail.",
+  },
+  {
+    type: "Successful Login",
+    severity: "info",
+    explanation:
+      "Single sign-on session started during normal working hours from the corporate network. Nothing differs from this account's usual pattern.",
+    recommendation: "No action needed. The event is kept for the audit trail.",
+  },
+  {
+    type: "Successful Login",
+    severity: "low",
+    explanation:
+      "Sign-in succeeded from a known device, but several hours outside this account's usual working window.",
+    recommendation:
+      "No immediate action. If the pattern repeats, confirm the working hours with the account owner.",
+  },
+  {
+    type: "Failed Login",
+    severity: "low",
+    explanation:
+      "One sign-in attempt was rejected for a wrong password. A single failure is most often a typing mistake.",
+    recommendation: "No action needed unless more failures follow from the same source address.",
+  },
+  {
+    type: "Failed Login",
+    severity: "info",
+    explanation:
+      "Sign-in was rejected because the password had expired. The account owner was sent to the password renewal page.",
+    recommendation: "No action needed. Check that the password renewal was completed.",
+  },
+  {
+    type: "Multiple Failed Logins",
+    severity: "medium",
+    explanation:
+      "Six sign-in attempts for one account were rejected within ten minutes, then the attempts stopped. This is above the account's normal failure rate.",
+    recommendation:
+      "Contact the account owner to confirm the attempts were theirs, and keep watching the source address.",
+  },
+  {
+    type: "Multiple Failed Logins",
+    severity: "high",
+    explanation:
+      "Fourteen sign-in attempts for one account were rejected within five minutes from the same address, which is consistent with password guessing.",
+    recommendation:
+      "Block the source address temporarily, lock the account and require a password reset before it is reopened.",
+  },
+  {
+    type: "Multiple Failed Logins",
+    severity: "critical",
+    explanation:
+      "A run of rejected attempts across many accounts was followed by a successful sign-in from the same address, a pattern typical of password spraying.",
+    recommendation:
+      "Treat the account as compromised: end its sessions, reset its credentials and review everything it did after the sign-in.",
+  },
+  {
+    type: "Unusual Access",
+    severity: "medium",
+    explanation:
+      "The account opened a file share it has not used in the last 90 days, outside its team's usual resources.",
+    recommendation:
+      "Confirm the business reason with the account owner and review whether the access right is still needed.",
+  },
+  {
+    type: "Unusual Access",
+    severity: "high",
+    explanation:
+      "The account read far more records in one hour than its daily baseline, from a system it rarely uses.",
+    recommendation:
+      "Suspend the session, check what was read or exported, and confirm the activity with the account owner's manager.",
+  },
+  {
+    type: "Suspicious Authentication",
+    severity: "medium",
+    explanation:
+      "Sign-in used an older mail protocol that skips the second factor, which this account has not used before.",
+    recommendation:
+      "Disable legacy sign-in for the account and ask the owner to sign in again with the second factor.",
+  },
+  {
+    type: "Suspicious Authentication",
+    severity: "high",
+    explanation:
+      "The same account signed in from two regions too far apart to travel between in the time separating the two sign-ins.",
+    recommendation:
+      "End both sessions, require a password reset and a fresh second-factor enrolment, then confirm travel with the owner.",
+  },
+  {
+    type: "Suspicious Authentication",
+    severity: "critical",
+    explanation:
+      "Many second-factor prompts were denied in a row and then one was approved, a pattern typical of prompt fatigue attacks.",
+    recommendation:
+      "End the session at once, reset the credentials and move the account to a phishing-resistant second factor.",
+  },
+  {
+    type: "Privilege Change",
+    severity: "medium",
+    explanation:
+      "The account's role was raised through an approved access request. The change is recorded because it widens what the account can reach.",
+    recommendation: "Check that the request has an owner and an expiry date for the added rights.",
+  },
+  {
+    type: "Privilege Change",
+    severity: "high",
+    explanation:
+      "A service account was granted interactive sign-in rights, which service accounts do not normally need.",
+    recommendation:
+      "Remove the added rights unless a documented change request covers them, and rotate the service account's secret.",
+  },
+  {
+    type: "Privilege Change",
+    severity: "critical",
+    explanation:
+      "The account was added to an administrator group outside the approved change window, by an account that does not normally manage access.",
+    recommendation:
+      "Remove the membership, end sessions for both accounts and review all changes made since the group was modified.",
+  },
+  {
+    type: "Unknown Device Login",
+    severity: "low",
+    explanation:
+      "Sign-in succeeded from a device seen for the first time, on the corporate network and with a completed second factor.",
+    recommendation: "Ask the account owner to register the device so later sign-ins are recognised.",
+  },
+  {
+    type: "Unknown Device Login",
+    severity: "medium",
+    explanation:
+      "Sign-in succeeded from a device that is not registered to this account, from a home broadband address.",
+    recommendation:
+      "Confirm the device with the account owner. If it is not theirs, end the session and reset the password.",
+  },
+  {
+    type: "Unknown Device Login",
+    severity: "high",
+    explanation:
+      "Sign-in succeeded from an unregistered device on a network never seen for this account, minutes after a password change.",
+    recommendation:
+      "End the session, reverse the password change and verify the account owner's identity before restoring access.",
+  },
 ];
+
+const ACCOUNTS = [
+  "j.morales@corp.example",
+  "a.nakamura@corp.example",
+  "p.oyelaran@corp.example",
+  "k.lindqvist@corp.example",
+  "t.haddad@corp.example",
+  "r.castillo@corp.example",
+  "svc-backup@corp.example",
+  "admin-ops@corp.example",
+];
+
+const TARGETS = [
+  "sso.corp.example",
+  "vpn-gw-02",
+  "mail.corp.example",
+  "hr-portal",
+  "admin-console",
+  "db-prod-03",
+  "fileshare-01",
+];
+
+/** Separate generator for event details, so the main sequence (and every other data set) stays unchanged. */
+const detailRand = mulberry32(48213);
+
+function pickWith<T>(items: readonly T[], random: () => number): T {
+  const item = items[Math.min(items.length - 1, Math.floor(random() * items.length))];
+  if (item === undefined) throw new Error("pickWith() needs a non-empty list");
+  return item;
+}
+
+function eventId(sequence: number) {
+  return `EVT-${String(sequence).padStart(6, "0")}`;
+}
+
+/** Number of the newest event in the fixed sample set. */
+export const LAST_EVENT_SEQUENCE = 48213;
 
 let eventCursor = DEMO_NOW;
 export const securityEvents: SecurityEvent[] = Array.from({ length: 72 }, (_, i) => {
   const template = pick(EVENT_TEMPLATES);
   eventCursor -= int(40, 560) * 1000;
   return {
-    id: `EVT-${String(48213 - i).padStart(6, "0")}`,
+    id: eventId(LAST_EVENT_SEQUENCE - i),
     timestamp: eventCursor,
     sourceIp: demoIp(),
-    type: template.type,
-    severity: template.severity,
+    ...template,
     status: pick(EVENT_STATUSES),
+    account: pickWith(ACCOUNTS, detailRand),
+    target: pickWith(TARGETS, detailRand),
+    simulated: false,
   };
 });
+
+/**
+ * Builds one fictional event for the Live Monitoring simulation. It follows the event
+ * numbered `sequence` and is stamped a short time after `after`, so the simulated
+ * clock continues from the sample set. Only call it in the browser, after a user action.
+ */
+export function createSimulatedEvent(
+  previous: { sequence: number; after: number },
+  random: () => number = Math.random,
+): SecurityEvent {
+  const template = pickWith(EVENT_TEMPLATES, random);
+  const octet = 2 + Math.floor(random() * 253);
+  return {
+    id: eventId(previous.sequence + 1),
+    timestamp: previous.after + (5 + Math.floor(random() * 85)) * 1000,
+    sourceIp: `${pickWith(IP_PREFIXES, random)}.${octet}`,
+    ...template,
+    status: "New",
+    account: pickWith(ACCOUNTS, random),
+    target: pickWith(TARGETS, random),
+    simulated: true,
+  };
+}
 
 /* --------------------------------- Timeline -------------------------------- */
 
